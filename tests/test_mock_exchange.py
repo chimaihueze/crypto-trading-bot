@@ -31,7 +31,7 @@ def make_order(
 
 @pytest.mark.asyncio
 async def test_market_order_is_filled(exchange: MockExchange):
-    await exchange.set_market_price(symbol=CryptoPair.BTCUSDT, price=100000)
+    exchange.set_market_price(symbol=CryptoPair.BTCUSDT, price=100000)
 
     result = await exchange.place_order(
         order=make_order(order_type=OrderType.MARKET, quantity=0.01)
@@ -94,5 +94,5 @@ async def test_open_orders(exchange: MockExchange):
     )
 
     assert placed.id is not None
-    orders = await exchange.get_open_orders()
+    orders = exchange.get_open_orders()
     assert len(orders) == 1

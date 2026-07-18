@@ -12,7 +12,7 @@ async def main():
         starting_balance=1000
     )
 
-    await exchange.set_market_price(
+    exchange.set_market_price(
         CryptoPair.BTCUSDT, 100000
     )
 
@@ -27,9 +27,9 @@ async def main():
     result = await exchange.place_order(order)
 
     print(result)
-    print(result.symbol)
-    print(result.order_type)
-    print(result.executed_price)
+    # print(result.symbol)
+    # print(result.order_type)
+    # print(result.executed_price)
 
 
 if __name__ == "__main__":
