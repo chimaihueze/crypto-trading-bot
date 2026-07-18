@@ -21,27 +21,13 @@ class MockExchange(Exchange):
 
     async def place_order(self, order: Order) -> OrderExecutionResult:
         
-        order.id = str(uuid.uuid4())
+        MockExchange._validate_order(order)
 
-        self._orders[str(order.id)] = order
+        self._store_order(order)
 
-        if order.order_type == OrderType.MARKET:
-            return self._fill_market_order(order)
+        result = await self._execute_order(order)
 
-        if order.order_type == OrderType.LIMIT:
-            order.status = OrderStatus.PENDING
-            return OrderExecutionResult(
-                success=True,
-                order=order
-            )
-
-        order.status = OrderStatus.REJECTED
-
-        return OrderExecutionResult(
-            success=False,
-            order=order,
-            message="unsupported order type"
-        )
+        return result
 
 
     async def cancel_order(self, order_id: str) -> Order:
@@ -109,3 +95,44 @@ class MockExchange(Exchange):
             )
 
         return order
+
+
+    @staticmethod
+    def _validate_order(order: Order)  -> None:
+        if order.quantity <= 0:
+            raise ValueError("Quantity must be greater than zero")
+
+        if not order.symbol:
+            raise ValueError("Symbol is required")
+
+        if (
+            order.order_type == OrderType.LIMIT
+            and order.requested_price is None
+        ):
+            raise ValueError("Limit orders require a price")
+
+
+    def _store_order(self, order: Order) -> None:
+        order.id = str(uuid.uuid4())
+
+        self._orders[order.id] = order
+
+
+    async def _execute_order(self, order: Order) -> OrderExecutionResult:
+        if order.order_type == OrderType.MARKET:
+            return self._fill_market_order(order)
+
+        if order.order_type == OrderType.LIMIT:
+            return OrderExecutionResult(
+                success=True,
+                order=order,
+                message="Limit order accepted"
+            )
+
+        order.status = OrderStatus.REJECTED
+
+        return OrderExecutionResult(
+            success=False,
+            order=order,
+            message="Unsupported order type"
+        )
