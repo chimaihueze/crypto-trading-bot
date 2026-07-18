@@ -2,6 +2,7 @@ import asyncio
 import datetime
 
 from app.exchanges.mock_exchange import MockExchange
+from app.market_data.mock_provider import MockMarketDataProvider
 from app.models.enums import OrderSide, OrderType, CryptoPair
 from app.models.order import Order
 
@@ -27,9 +28,11 @@ async def main():
     result = await exchange.place_order(order)
 
     print(result)
-    # print(result.symbol)
-    # print(result.order_type)
-    # print(result.executed_price)
+
+    provider = MockMarketDataProvider()
+
+    async for candle in provider.stream_candles([CryptoPair.BTCUSDT, CryptoPair.ETHUSDT], "15m"):
+        print(candle)
 
 
 if __name__ == "__main__":
