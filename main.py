@@ -1,6 +1,36 @@
-def main():
-    print("Hello from crypto-trading-bot!")
+import asyncio
+import datetime
+
+from app.exchanges.mock_exchange import MockExchange
+from app.models.enums import OrderSide, OrderType, CryptoPair
+from app.models.order import Order
+
+
+async def main():
+    
+    exchange = MockExchange(
+        starting_balance=1000
+    )
+
+    await exchange.set_market_price(
+        CryptoPair.BTCUSDT, 100000
+    )
+
+    order = Order(
+        symbol=CryptoPair.BTCUSDT,
+        side=OrderSide.BUY,
+        order_type=OrderType.MARKET,
+        quantity=0.01,
+        created_at=datetime.datetime.now(datetime.UTC)
+    )
+
+    result = await exchange.place_order(order)
+
+    print(result)
+    print(result.symbol)
+    print(result.order_type)
+    print(result.executed_price)
 
 
 if __name__ == "__main__":
-    main()
+    asyncio.run(main())

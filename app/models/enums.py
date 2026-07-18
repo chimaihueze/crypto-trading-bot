@@ -24,3 +24,7 @@ class OrderStatus(str, Enum):
     FILLED = "FILLED"
     CANCELLED = "CANCELLED"
     REJECTED = "REJECTED"
+
+class CryptoPair(str, Enum):
+    BTCUSDT = "BTCUSDT"
+    ETHUSDT = "ETHUSDT"

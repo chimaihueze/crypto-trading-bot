@@ -25,7 +25,3 @@ class Exchange(ABC):
     @abstractmethod
     async def get_open_orders(self) -> list[Order]:
         pass
-
-    @abstractmethod
-    async def stream_candles(self, symbols, timeframe):
-        pass
