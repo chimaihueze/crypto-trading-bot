@@ -1,15 +1,25 @@
-from abc import ABC
+from abc import ABC, abstractmethod
+from collections.abc import AsyncIterator
 
 from app.models.candle import Candle
 from app.models.enums import CryptoPair
+from app.models.timestamp import Timeframe
 
 
 class MarketDataProvider(ABC):
 
-    async def get_latest_candle(self, symbol: CryptoPair, timeframe: str) -> Candle:
-        """ To Be Implemented """
+    @abstractmethod
+    async def get_latest_candle(
+        self,
+        symbol: CryptoPair,
+        timeframe: Timeframe,
+    ) -> Candle:
         pass
 
-    async def stream_candles(self, symbols: list[CryptoPair], timeframe: str):
-        """ To Be Implemented """
+    @abstractmethod
+    def stream_candles(
+        self,
+        symbols: list[CryptoPair],
+        timeframe: Timeframe,
+    ) -> AsyncIterator[Candle]:
         pass

@@ -4,12 +4,13 @@ from datetime import datetime
 from pydantic import BaseModel
 
 from app.models.enums import CryptoPair
+from app.models.timestamp import Timeframe
 
 
 class Candle(BaseModel):
     symbol: CryptoPair
 
-    timeframe: str
+    timeframe: Timeframe
 
     open: float
     high: float
