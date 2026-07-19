@@ -42,6 +42,13 @@ class IndicatorEngine:
     ) -> IndicatorSnapshot | None:
         return self._snapshots.get((symbol, timeframe))
 
+    def get_candles(
+        self,
+        symbol: CryptoPair,
+        timeframe: Timeframe,
+    ) -> list[Candle]:
+        return list(self._candles.get((symbol, timeframe), []))
+
     async def on_candle_closed(self, event: CandleClosedEvent) -> None:
         candle = event.candle
         key = (candle.symbol, candle.timeframe)

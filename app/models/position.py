@@ -1,13 +1,12 @@
-
 from datetime import datetime
 
 from pydantic import BaseModel
 
-from app.models.enums import PositionSide
+from app.models.enums import CryptoPair, PositionSide
 
 
 class Position(BaseModel):
-    symbol: str
+    symbol: CryptoPair
     side: PositionSide
     quantity: float
     entry_price: float
