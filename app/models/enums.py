@@ -28,3 +28,7 @@ class OrderStatus(str, Enum):
 class CryptoPair(str, Enum):
     BTCUSDT = "BTCUSDT"
     ETHUSDT = "ETHUSDT"
+    BNBUSDT = "BNBUSDT"
+    TAOUSDT = "TAOUSDT"
+    XMRUSDT = "XMRUSDT"
+    BCHUSDT = "BCHUSDT"

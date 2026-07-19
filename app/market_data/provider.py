@@ -9,11 +9,12 @@ from app.models.timestamp import Timeframe
 class MarketDataProvider(ABC):
 
     @abstractmethod
-    async def get_latest_candle(
+    async def get_historical_candles(
         self,
         symbol: CryptoPair,
         timeframe: Timeframe,
-    ) -> Candle:
+        limit: int | None = None,
+    ) -> list[Candle]:
         pass
 
     @abstractmethod
