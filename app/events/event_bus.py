@@ -1,14 +1,15 @@
 import asyncio
+import inspect
 from collections import defaultdict
 from collections.abc import Awaitable, Callable
-from typing import TypeVar, cast
+from typing import Any, TypeVar, cast
 
 from loguru import logger
 
 from app.events.base import Event
 
 TEvent = TypeVar("TEvent", bound=Event)
-EventHandler = Callable[[Event], Awaitable[None]]
+EventHandler = Callable[[Event], Any]
 
 
 class EventBus:
@@ -18,7 +19,7 @@ class EventBus:
     def subscribe(
         self,
         event_type: type[TEvent],
-        handler: Callable[[TEvent], Awaitable[None]],
+        handler: Callable[[TEvent], Awaitable[None] | None],
     ) -> None:
         # Safe: publish only dispatches when isinstance(event, event_type).
         self._handlers[event_type].append(cast(EventHandler, handler))
@@ -26,7 +27,7 @@ class EventBus:
     def unsubscribe(
         self,
         event_type: type[TEvent],
-        handler: Callable[[TEvent], Awaitable[None]],
+        handler: Callable[[TEvent], Awaitable[None] | None],
     ) -> None:
         handlers = self._handlers.get(event_type)
         if not handlers:
@@ -55,6 +56,8 @@ class EventBus:
 
     async def _execute_handler(self, handler: EventHandler, event: Event) -> None:
         try:
-            await handler(event)
+            result = handler(event)
+            if inspect.isawaitable(result):
+                await result
         except Exception as exc:
             logger.info(f"Event handler failed: {exc}")

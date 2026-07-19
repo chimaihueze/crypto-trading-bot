@@ -148,3 +148,22 @@ async def test_gate_does_not_publish_when_rejected():
     await event_bus.publish(SignalGeneratedEvent(signal=make_signal(hour=23)))
 
     assert received == []
+
+
+@pytest.mark.asyncio
+async def test_halt_is_logged_once():
+    event_bus = EventBus()
+    state = RiskState.from_capital(10_000)
+    state.consecutive_losses = 2
+    gate = RiskGate(event_bus, state)
+
+    first = gate.evaluate(make_signal())
+    second = gate.evaluate(make_signal(symbol=CryptoPair.ETHUSDT))
+
+    assert first.approved is False
+    assert second.approved is False
+    assert first.reason.startswith("halted")
+
+    gate._log_rejection(make_signal(), first.reason)
+    gate._log_rejection(make_signal(symbol=CryptoPair.ETHUSDT), second.reason)
+    assert gate._halt_announced is True

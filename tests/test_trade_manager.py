@@ -67,7 +67,7 @@ def test_build_long_trade_plan_uses_sweep_stop_and_rr_target():
     assert plan.position_side == PositionSide.LONG
     assert plan.entry_price == 102.5
     assert plan.stop_loss < 100.0
-    assert plan.take_profit >= plan.entry_price + 3 * (plan.entry_price - plan.stop_loss)
+    assert plan.take_profit >= plan.entry_price + 2 * (plan.entry_price - plan.stop_loss)
     assert plan.quantity == pytest.approx(5.0 / (plan.entry_price - plan.stop_loss))
 
 
@@ -86,7 +86,7 @@ def test_build_short_trade_plan():
     assert plan is not None
     assert plan.position_side == PositionSide.SHORT
     assert plan.stop_loss > 100.0
-    assert plan.take_profit <= plan.entry_price - 3 * (plan.stop_loss - plan.entry_price)
+    assert plan.take_profit <= plan.entry_price - 2 * (plan.stop_loss - plan.entry_price)
 
 
 @pytest.mark.asyncio
@@ -96,7 +96,13 @@ async def test_manager_opens_trade_on_approved_signal():
     engine.register(CryptoPair.BTCUSDT, Timeframe.HOUR_4, RSIIndicator(14))
     risk_state = RiskState.from_capital(10_000)
     exchange = MockExchange(starting_balance=10_000)
-    manager = TradeManager(event_bus, exchange, engine, risk_state)
+    manager = TradeManager(
+        event_bus,
+        exchange,
+        engine,
+        risk_state,
+        execution_timeframe=Timeframe.HOUR_4,
+    )
 
     candles = support_bounce_candles()
     engine._candles[(CryptoPair.BTCUSDT, Timeframe.HOUR_4)].extend(candles)
@@ -138,7 +144,13 @@ async def test_manager_notifies_on_rejected_order():
     exchange = MockExchange(starting_balance=10_000)
     # No market price and disable set_market_price so order rejects.
     exchange.set_market_price = lambda symbol, price: None  # type: ignore[method-assign]
-    TradeManager(event_bus, exchange, engine, risk_state)
+    TradeManager(
+        event_bus,
+        exchange,
+        engine,
+        risk_state,
+        execution_timeframe=Timeframe.HOUR_4,
+    )
 
     candles = support_bounce_candles()
     engine._candles[(CryptoPair.BTCUSDT, Timeframe.HOUR_4)].extend(candles)
@@ -168,7 +180,13 @@ async def test_manager_closes_long_on_take_profit():
     engine = IndicatorEngine(event_bus)
     risk_state = RiskState.from_capital(10_000)
     exchange = MockExchange(starting_balance=10_000)
-    manager = TradeManager(event_bus, exchange, engine, risk_state)
+    manager = TradeManager(
+        event_bus,
+        exchange,
+        engine,
+        risk_state,
+        execution_timeframe=Timeframe.HOUR_4,
+    )
 
     candles = support_bounce_candles()
     engine._candles[(CryptoPair.BTCUSDT, Timeframe.HOUR_4)].extend(candles)

@@ -46,7 +46,7 @@ class MockExchange(Exchange):
         return self._get_order_or_raise(order_id)
 
 
-    def get_open_orders(self) -> list[Order]:
+    async def get_open_orders(self) -> list[Order]:
         return [
             order
             for order in self._orders.values()

@@ -10,7 +10,8 @@ from app.strategy.swings import (
 )
 from app.trading.plan import TradePlan, quantity_for_risk, sides_for_signal
 
-SWEEP_BUFFER = 0.001
+# Beyond HTF wick line (accepted: ~0.1–0.25%).
+SWEEP_BUFFER = 0.002
 
 
 def build_trade_plan(
@@ -18,10 +19,11 @@ def build_trade_plan(
     candles: Sequence[Candle],
     risk_amount: float,
     *,
-    reward_ratio: float = 3.0,
+    structure_level: float | None = None,
+    reward_ratio: float = 2.0,
     sweep_buffer: float = SWEEP_BUFFER,
 ) -> TradePlan | None:
-    if len(candles) < 5:
+    if len(candles) < 1:
         return None
 
     sides = sides_for_signal(signal_type)
@@ -30,11 +32,13 @@ def build_trade_plan(
 
     order_side, position_side = sides
     entry = candles[-1].close
-    supports = swing_lows(candles)
-    resistances = swing_highs(candles)
+    supports = swing_lows(candles) if len(candles) >= 5 else []
+    resistances = swing_highs(candles) if len(candles) >= 5 else []
 
     if signal_type == SignalType.BUY:
-        support = nearest_level_at_or_below(entry, supports)
+        support = structure_level
+        if support is None:
+            support = nearest_level_at_or_below(entry, supports)
         if support is None:
             return None
         stop_loss = support * (1.0 - sweep_buffer)
@@ -48,7 +52,9 @@ def build_trade_plan(
             else min_target
         )
     else:
-        resistance = nearest_level_at_or_above(entry, resistances)
+        resistance = structure_level
+        if resistance is None:
+            resistance = nearest_level_at_or_above(entry, resistances)
         if resistance is None:
             return None
         stop_loss = resistance * (1.0 + sweep_buffer)

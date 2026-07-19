@@ -12,3 +12,4 @@ class Signal(BaseModel):
     signal: SignalType
     timestamp: datetime
     reason: str
+    structure_level: float | None = None

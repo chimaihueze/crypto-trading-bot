@@ -25,8 +25,8 @@ class TradeManager:
         indicator_engine: IndicatorEngine,
         risk_state: RiskState,
         *,
-        execution_timeframe: Timeframe = Timeframe.HOUR_4,
-        reward_ratio: float = 3.0,
+        execution_timeframe: Timeframe = Timeframe.HOUR_1,
+        reward_ratio: float = 2.0,
     ):
         self._event_bus = event_bus
         self._exchange = exchange
@@ -60,6 +60,9 @@ class TradeManager:
         if candle.timeframe != self._execution_timeframe:
             return
 
+        await self.check_exits(candle)
+
+    async def check_exits(self, candle) -> None:
         position = self._positions.get(candle.symbol)
         if position is None:
             return
@@ -79,11 +82,14 @@ class TradeManager:
             )
             return
 
-        candles = self._engine.get_candles(signal.symbol, self._execution_timeframe)
+        candles = self._engine.get_candles(signal.symbol, signal.timeframe)
+        if not candles:
+            candles = self._engine.get_candles(signal.symbol, self._execution_timeframe)
         plan = build_trade_plan(
             signal.signal,
             candles,
             event.risk_amount,
+            structure_level=signal.structure_level,
             reward_ratio=self._reward_ratio,
         )
         if plan is None:
@@ -96,6 +102,10 @@ class TradeManager:
         set_price = getattr(self._exchange, "set_market_price", None)
         if callable(set_price):
             set_price(signal.symbol, plan.entry_price)
+
+        set_leverage = getattr(self._exchange, "set_leverage", None)
+        if callable(set_leverage):
+            await set_leverage(signal.symbol, event.leverage)
 
         order = Order(
             symbol=signal.symbol,

@@ -31,6 +31,7 @@ class RiskGate:
         self._event_bus = event_bus
         self._state = state
         self._limits = limits or RiskLimits()
+        self._halt_announced = False
         self._event_bus.subscribe(SignalGeneratedEvent, self.on_signal_generated)
 
     @property
@@ -40,14 +41,10 @@ class RiskGate:
     async def on_signal_generated(self, event: SignalGeneratedEvent) -> None:
         decision = self.evaluate(event.signal)
         if not decision.approved:
-            logger.info(
-                "risk rejected | {} {} | {}",
-                event.signal.symbol.value,
-                event.signal.signal.value,
-                decision.reason,
-            )
+            self._log_rejection(event.signal, decision.reason)
             return
 
+        self._halt_announced = False
         await self._event_bus.publish(
             SignalApprovedEvent(
                 signal=event.signal,
@@ -55,6 +52,25 @@ class RiskGate:
                 leverage=decision.leverage,
                 reason=decision.reason,
             )
+        )
+
+    def _log_rejection(self, signal: Signal, reason: str) -> None:
+        is_halt = reason.startswith("halted")
+        if is_halt:
+            if self._halt_announced:
+                return
+            self._halt_announced = True
+            logger.warning(
+                "risk halt | {} — further signals suppressed until reset",
+                reason,
+            )
+            return
+
+        logger.info(
+            "risk rejected | {} {} | {}",
+            signal.symbol.value,
+            signal.signal.value,
+            reason,
         )
 
     def evaluate(self, signal: Signal, *, now: datetime | None = None) -> RiskDecision:

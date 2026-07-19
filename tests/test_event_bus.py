@@ -53,3 +53,17 @@ async def test_handler_failure_does_not_block_others():
     await bus.publish(SampleEvent(value=11))
 
     assert received == [11]
+
+
+@pytest.mark.asyncio
+async def test_sync_handlers_are_supported():
+    bus = EventBus()
+    received: list[int] = []
+
+    def handler(event: SampleEvent) -> None:
+        received.append(event.value)
+
+    bus.subscribe(SampleEvent, handler)
+    await bus.publish(SampleEvent(value=4))
+
+    assert received == [4]

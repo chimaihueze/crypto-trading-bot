@@ -1,3 +1,4 @@
+from app.core.config import settings
 from app.models.enums import CryptoPair
 from app.models.timestamp import Timeframe
 
@@ -10,10 +11,15 @@ TRADED_PAIRS: list[CryptoPair] = [
     CryptoPair.BCHUSDT,
 ]
 
-# Higher-timeframe structure + 4h execution context from the strategy spec.
-STRATEGY_TIMEFRAMES: list[Timeframe] = [
+PERMISSION_TIMEFRAME = Timeframe(settings.permission_timeframe)
+TRIGGER_TIMEFRAME = Timeframe(settings.trigger_timeframe)
+EXECUTION_TIMEFRAME = Timeframe(settings.execution_timeframe)
+
+_STRATEGY_TIMEFRAMES: list[Timeframe] = [
     Timeframe.MONTH_1,
     Timeframe.WEEK_1,
-    Timeframe.DAY_1,
-    Timeframe.HOUR_4,
+    PERMISSION_TIMEFRAME,
+    TRIGGER_TIMEFRAME,
+    EXECUTION_TIMEFRAME,
 ]
+STRATEGY_TIMEFRAMES: list[Timeframe] = list(dict.fromkeys(_STRATEGY_TIMEFRAMES))

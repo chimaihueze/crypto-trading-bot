@@ -94,5 +94,5 @@ async def test_open_orders(exchange: MockExchange):
     )
 
     assert placed.order.id is not None
-    orders = exchange.get_open_orders()
+    orders = await exchange.get_open_orders()
     assert len(orders) == 1
